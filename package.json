@@ -48,7 +48,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "latest": "npm i @indra.ai/deva@latest --save",
+    "latest": "npm i @indra.ai/deva@latest mongodb@latest --save",
     "test": "node --test"
   },
   "repository": {
@@ -60,8 +60,6 @@
     "Deva",
     "Data Deva",
     "Indra.ai",
-    "Deva.space",
-    "Deva.cloud",
     "Deva.world",
     "Quinn Michaels",
     "Quinn A Michaels",
@@ -75,7 +73,7 @@
   "homepage": "https://indra.ai",
   "dependencies": {
     "@indra.ai/deva": "^1.67.26",
-    "mongodb": "^6.13.0"
+    "mongodb": "^7.9.1"
   },
   "data": {
     "agent": {
