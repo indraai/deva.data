@@ -72,7 +72,7 @@
   },
   "homepage": "https://indra.ai",
   "dependencies": {
-    "@indra.ai/deva": "^1.67.26",
+    "@indra.ai/deva": "^1.67.27",
     "mongodb": "^7.9.1"
   },
   "data": {
