@@ -52,7 +52,7 @@ export const func = {
 		// add write to the pending set.
 		this.vars.pending.add(write);
 		try {
-			return write; // return the result to the requestor.
+			return await write; // return the result to the requestor.
 			this.action('return', `update:${opts.collection}:${opts.id}`);
 			this.state('valid', `update:${opts.collection}:${opts.id}`);
 			this.intent('good', `update:${opts.collection}:${opts.id}`);
