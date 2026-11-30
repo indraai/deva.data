@@ -122,13 +122,13 @@ export const methods = {
 				this.action('parse', `memory:${packet.id.uid}`);
 				return this.question(`${this.askChr}feecting parse ${text}`);
 			}).then(feecting => {
-				data.feecting = feecting.a?.data || false;
+				data.feecting = feecting.a.data;
 				this.action('resolve', `memory:${packet.id.uid}`);
 				this.state('valid', `memory:${packet.id.uid}`);
 				this.intent('good', `memory:${packet.id.uid}`);
 				return resolve({
-					text: feecting.a?.text || false,
-					html: feecting.a?.html || false,
+					text: feecting.a.text,
+					html: feecting.a.html,
 					data,
 				})
 			}).catch(err => {

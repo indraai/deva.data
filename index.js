@@ -99,12 +99,13 @@ const DataDeva = new Deva({
 	onReady(data, resolve) {
 		const {VLA} = this.info();
 		const {uri,database} = this.data().global?.mongo || {};
+		const {database:personal} = this.data().personal?.mongo || {};
 		const client_id = this.client().id;
 		
 		if (uri) this.modules.client = new MongoClient(uri); // build the client if uri is set
 		this.vars.pending = new Set();
 		this.vars.database.global = `${database}_${client_id}`;
-		this.vars.database.personal = `${this.data().personal.mongo.database}_${client_id}`;
+		this.vars.database.personal = `${personal}_${client_id}`;
 		this.prompt(`${this.vars.messages.ready} > VLA:${VLA.uid}`);
 		return resolve(data);
 	},
