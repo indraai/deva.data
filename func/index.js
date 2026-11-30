@@ -16,8 +16,6 @@ export const func = {
 	async insert(opts) {
 		const {uid} = opts.data.id;
 		this.action('func', `insert:${opts.collection}:${uid}`);
-		let result = false;
-		await this.modules.client.connect(); // connect to the database client.
 		const db = this.modules.client.db(opts.database);  // set the database to use
 		
 		this.action('insert', `${opts.collection}:${uid}`);
@@ -25,10 +23,11 @@ export const func = {
 		// add write to the pending set.
 		this.vars.pending.add(write)
 		try {
-			return await write;
+			const result = await write;
 			this.action('return', `insert:${opts.collection}:${uid}`);
 			this.state('valid', `insert:${opts.collection}:${uid}`);
 			this.intent('good', `insert:${opts.collection}:${uid}`);
+			return result;
 		} 
 		finally {
 			this.vars.pending.delete(write);				
@@ -52,10 +51,11 @@ export const func = {
 		// add write to the pending set.
 		this.vars.pending.add(write);
 		try {
-			return await write; // return the result to the requestor.
+			const result = await write; // return the result to the requestor.
 			this.action('return', `update:${opts.collection}:${opts.id}`);
 			this.state('valid', `update:${opts.collection}:${opts.id}`);
 			this.intent('good', `update:${opts.collection}:${opts.id}`);
+			return result;
 		} 
 		finally {
 			this.vars.pending.delete(write);
