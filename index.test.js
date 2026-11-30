@@ -211,11 +211,17 @@ test('a memory listener write is stamped and stored in the personal database, th
 	assert.ok(Array.isArray(hits) && hits.length >= 1, 'func.memory finds the personal write');
 	assert.equal(hits[0].q, 'memory question about the personal vault');
 	assert.equal(hits[0].a, 'memory answer lives in personal');
-	await assert.rejects(
-		question(DATA, '/memory personal vault'),
-		err => !/TIMEOUT/.test(err.message),
-		'/memory rejects after the read when Feecting Deva is not loaded'
-	);
+	const log = console.log;
+	console.log = () => {};
+	try {
+		await assert.rejects(
+			question(DATA, '/memory personal vault'),
+			err => !/TIMEOUT/.test(err.message),
+			'/memory rejects after the read when Feecting Deva is not loaded'
+		);
+	} finally {
+		console.log = log;
+	}
 });
 
 test('/know inserts and /know:id updates a knowledge document in the global database, then /knowledge reads it back', {skip: MONGO_SKIP}, async () => {
@@ -235,11 +241,17 @@ test('/know inserts and /know:id updates a knowledge document in the global data
 	const hits = await DATA.func.knowledge({text: 'updated global knowledge'});
 	assert.ok(Array.isArray(hits) && hits.length >= 1, 'func.knowledge finds the updated global write');
 	assert.equal(hits[0].content, 'the updated global knowledge fact');
-	await assert.rejects(
-		question(DATA, '/knowledge updated global knowledge'),
-		err => !/TIMEOUT/.test(err.message),
-		'/knowledge rejects after the read when Feecting Deva is not loaded'
-	);
+	const log = console.log;
+	console.log = () => {};
+	try {
+		await assert.rejects(
+			question(DATA, '/knowledge updated global knowledge'),
+			err => !/TIMEOUT/.test(err.message),
+			'/knowledge rejects after the read when Feecting Deva is not loaded'
+		);
+	} finally {
+		console.log = log;
+	}
 });
 
 test('func.search finds a document in the global search collection and returns the stored created time', {skip: MONGO_SKIP}, async () => {
