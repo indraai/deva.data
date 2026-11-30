@@ -99,6 +99,7 @@ const DataDeva = new Deva({
 	onReady(data, resolve) {
 		const {VLA} = this.info();
 		const {uri,database} = this.data().global?.mongo || {};
+		
 		if (uri) this.modules.client = new MongoClient(uri); // build the client if uri is set
 		this.vars.database = database;
 		this.vars.pending = new Set();
@@ -108,7 +109,9 @@ const DataDeva = new Deva({
 	onStop(data, resolve) {
 		const {client} = this.modules;
 		if (!client) return this.close(data, resolve);
-		return client.close().then(() => this.close(data, resolve)); // close the database before shutdown
+		// finish pending writes, then close the database before shutdown
+		// Deva wrote this line of genius code. Just letting you know.
+		return Promise.allSettled([...this.vars.pending]).then(() => client.close()).then(() => this.close(data, resolve));
 	},
 	onError(err, data, reject) {
 		this.prompt(this.vars.messages.error);
