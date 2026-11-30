@@ -30,9 +30,11 @@ const FUNC_KEYS = ['insert', 'update', 'list', 'search', 'memory', 'knowledge', 
 const METHOD_KEYS = ['insert', 'history', 'search', 'memory', 'knowledge', 'know', 'listidx'];
 
 // test databases: the uri can change, the database names are fixed so the after hook only ever drops the test databases.
+const TEST_ID = `${Date.now()}${Math.floor(Math.random() * 1e7)}`.padEnd(20, '0').slice(0, 20);
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017';
-const GLOBAL_DB = 'deva_data_test_global';
-const PERSONAL_DB = 'deva_data_test_personal';
+const GLOBAL_DB = 'data_test_global';
+const GLOBAL_DB_ID = `${GLOBAL_DB}_${TEST_ID}`;
+const PERSONAL_DB = 'data_test_personal';
 
 // check the server once before the tests are defined so the MongoDB tests can skip cleanly.
 const mongo = new MongoClient(MONGO_URI, {serverSelectionTimeoutMS: 2000});
@@ -45,7 +47,7 @@ if (MONGO_SKIP) console.log(`⏭️ ${MONGO_SKIP}`);
 // stub client built in code: the core VLA for the core check, the agent VLA for Data Deva
 // and the mongo settings for the data feature. useMongo false leaves the data feature without a database.
 const client = (agentVLA = pkg.VLA, useMongo = true) => ({
-	id: '00000000000000000000',
+	id: TEST_ID,
 	key: 'client',
 	VLA: structuredClone(core.VLA),
 	prompt: {
@@ -57,7 +59,7 @@ const client = (agentVLA = pkg.VLA, useMongo = true) => ({
 		},
 	},
 	profile: {
-		id: '00000000000000000000',
+		id: TEST_ID,
 		name: 'Test Client',
 		describe: 'Test client for Data Deva',
 		lang: 'en',
@@ -105,7 +107,7 @@ let dataClient = false; // Data Deva's own MongoClient, kept so the after hook c
 
 after(async () => {
 	if (!MONGO_SKIP) {
-		await mongo.db(GLOBAL_DB).dropDatabase();
+		await mongo.db(GLOBAL_DB_ID).dropDatabase();
 		await mongo.db(PERSONAL_DB).dropDatabase();
 	}
 	await mongo.close();
@@ -142,7 +144,7 @@ test('data comes online and walks to ready', async () => {
 	for (const t of TIERS) assert.equal(typeof data[t], 'string', `${t} hash`);
 	assert.ok(prompts.includes(`${DATA.vars.messages.ready} > VLA:${pkg.VLA.uid}`), 'onReady prompts the ready message');
 	assert.ok(DATA.modules.client instanceof MongoClient, 'onReady builds the MongoClient');
-	assert.equal(DATA.vars.database, GLOBAL_DB, 'onReady sets the global database');
+	assert.equal(DATA.vars.database, GLOBAL_DB_ID, 'onReady sets the global database');
 	assert.equal(DATA.data().personal.mongo.database, PERSONAL_DB, 'personal.mongo.database is the personal name');
 	dataClient = DATA.modules.client;
 });
@@ -183,7 +185,7 @@ test('a memory listener write is stamped and stored in the personal database, th
 	});
 	const doc = await findDoc(PERSONAL_DB, 'memory', {'id.uid': uid});
 	assert.ok(doc, 'the memory document was written to the personal database');
-	assert.equal(await count(GLOBAL_DB, 'memory'), 0, 'memory is not in the global database');
+	assert.equal(await count(GLOBAL_DB_ID, 'memory'), 0, 'memory is not in the global database');
 	for (const t of TIERS) assert.equal(typeof doc[t], 'string', `${t} on the stored document`);
 	assert.ok(Object.keys(doc).indexOf('md5') < Object.keys(doc).indexOf('sha256'));
 	assert.ok(Object.keys(doc).indexOf('sha256') < Object.keys(doc).indexOf('sha512'));
@@ -219,12 +221,12 @@ test('/know inserts and /know:id updates a knowledge document in the global data
 	const inserted = await question(DATA, '/know a fact about the global knowledge base');
 	assert.match(inserted.a.text, /^id: [0-9a-f]{24}$/i, '/know insert returns an id');
 	const id = inserted.a.text.replace(/^id: /, '');
-	const first = await mongo.db(GLOBAL_DB).collection('knowledge').findOne({_id: new ObjectId(id)});
+	const first = await mongo.db(GLOBAL_DB_ID).collection('knowledge').findOne({_id: new ObjectId(id)});
 	assert.equal(first.content, 'a fact about the global knowledge base');
 	assert.equal(await count(PERSONAL_DB, 'knowledge'), 0, 'knowledge is not in the personal database');
 	const updated = await question(DATA, `/know:${id} the updated global knowledge fact`);
 	assert.match(updated.a.text, new RegExp(`^id: ${id}$`), '/know:id returns the same id');
-	const docs = await mongo.db(GLOBAL_DB).collection('knowledge').find({}).toArray();
+	const docs = await mongo.db(GLOBAL_DB_ID).collection('knowledge').find({}).toArray();
 	assert.equal(docs.length, 1, 'the update changed the existing document');
 	assert.equal(docs[0].content, 'the updated global knowledge fact');
 	assert.equal(typeof docs[0].modified, 'number', 'modified is set');
@@ -243,7 +245,7 @@ test('func.search finds a document in the global search collection and returns t
   const collection = DATA.vars.search.collection;
   const created = Date.now();
   const text = 'zephyrquartz searchprobe';
-  const {insertedId} = await mongo.db(GLOBAL_DB).collection(collection).insertOne({
+  const {insertedId} = await mongo.db(GLOBAL_DB_ID).collection(collection).insertOne({
     id: {uid: 'search-test-1'},
     q: {id: 'sq', text},
     a: {id: 'sa', text},
@@ -255,7 +257,7 @@ test('func.search finds a document in the global search collection and returns t
     assert.equal(hits[0].a.text, text, 'the hit has the inserted a.text');
     assert.equal(hits[0].created, created, 'created is the stored time');
   } finally {
-    await mongo.db(GLOBAL_DB).collection(collection).deleteOne({_id: insertedId});
+    await mongo.db(GLOBAL_DB_ID).collection(collection).deleteOne({_id: insertedId});
   }
 });
 
@@ -263,7 +265,7 @@ test('/insert with a data payload writes to the global database, and /insert wit
 	const payload = {id: {uid: 'insert-test-1'}, content: 'hello insert payload', created: Date.now()};
 	const ans = await question(DATA, '/insert:review_docs hello', payload);
 	assert.match(ans.a.text, /^id:/, '/insert returns an id');
-	const doc = await mongo.db(GLOBAL_DB).collection('review_docs').findOne({'id.uid': 'insert-test-1'});
+	const doc = await mongo.db(GLOBAL_DB_ID).collection('review_docs').findOne({'id.uid': 'insert-test-1'});
 	assert.equal(doc?.content, 'hello insert payload');
 	assert.equal(await mongo.db(PERSONAL_DB).collection('review_docs').countDocuments({'id.uid': 'insert-test-1'}), 0);
 	const log = console.log;
@@ -281,9 +283,9 @@ test('/insert with a data payload writes to the global database, and /insert wit
 
 test('/listidx:collection and /listidx collection both list indexes in the personal database', {skip: MONGO_SKIP}, async () => {
 	await mongo.db(PERSONAL_DB).collection('idxprobe').insertOne({marker: 'personal'});
-	await mongo.db(GLOBAL_DB).collection('idxprobe').insertOne({marker: 'global'});
+	await mongo.db(GLOBAL_DB_ID).collection('idxprobe').insertOne({marker: 'global'});
 	await mongo.db(PERSONAL_DB).collection('idxprobe').createIndex({marker: 1}, {name: 'personal_marker_1'});
-	await mongo.db(GLOBAL_DB).collection('idxprobe').createIndex({marker: 1}, {name: 'global_marker_1'});
+	await mongo.db(GLOBAL_DB_ID).collection('idxprobe').createIndex({marker: 1}, {name: 'global_marker_1'});
 	const colon = await question(DATA, '/listidx:idxprobe');
 	const text = await question(DATA, '/listidx idxprobe');
 	const colonNames = (colon.a.data || []).map(i => i.name);
@@ -306,7 +308,7 @@ test('a history listener write is stored in the personal database, then /history
 	});
 	const doc = await findDoc(PERSONAL_DB, 'history', {'id.uid': uid});
 	assert.ok(doc, 'the history document was written to the personal database');
-	assert.equal(await count(GLOBAL_DB, 'history'), 0, 'history is not in the global database');
+	assert.equal(await count(GLOBAL_DB_ID, 'history'), 0, 'history is not in the global database');
 	const ans = await question(DATA, '/history');
 	assert.equal(ans.a.text, 'see data');
 	const hits = ans.a.data || [];
@@ -358,7 +360,7 @@ test('a stop and init restart builds a new MongoClient and can insert again', {s
 	dataClient = DATA.modules.client;
 	const payload = {id: {uid: 'insert-restart-1'}, content: 'after restart', created: Date.now()};
 	await question(DATA, '/insert:review_docs hello-again', payload);
-	const doc = await mongo.db(GLOBAL_DB).collection('review_docs').findOne({'id.uid': 'insert-restart-1'});
+	const doc = await mongo.db(GLOBAL_DB_ID).collection('review_docs').findOne({'id.uid': 'insert-restart-1'});
 	assert.equal(doc?.content, 'after restart');
 });
 
