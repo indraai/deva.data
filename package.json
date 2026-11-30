@@ -125,6 +125,11 @@
       }
     },
     "vars": {
+      "pending": false,
+      "database": {
+        "global": false,
+        "personal": false
+      },
       "messages": {
         "init": "🟠 INIT",
         "start": "🔵 START",
@@ -136,8 +141,6 @@
         "error": "💣 ERROR!",
         "no_knowledge": "⛔️ No knowledge found."
       },
-      "pending": false,
-      "database": false,
       "uri": false,
       "live": {
         "profile": "deva",

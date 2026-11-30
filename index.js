@@ -58,7 +58,7 @@ const DataDeva = new Deva({
 			this.context('history', `${packet.a.agent.key}:${packet.id.uid}`);
 			try {
 				await this.func.insert({
-					database: this.data().personal.mongo.database,
+					database: this.vars.database.personal,
 					collection: 'history',
 					data: this.lib.copy(packet),
 				});
@@ -80,7 +80,7 @@ const DataDeva = new Deva({
 				const data_stamped = this._stamp(data, 'data:memory', data.id.uid)
 				
 				await this.func.insert({
-					database: this.data().personal.mongo.database,
+					database: this.vars.database.personal,
 					collection: this.vars.memory.collection,
 					data: data_stamped,
 				});				
@@ -99,10 +99,12 @@ const DataDeva = new Deva({
 	onReady(data, resolve) {
 		const {VLA} = this.info();
 		const {uri,database} = this.data().global?.mongo || {};
+		const client_id = this.client().id;
 		
 		if (uri) this.modules.client = new MongoClient(uri); // build the client if uri is set
-		this.vars.database = `${database}_${this.client().id}`;
 		this.vars.pending = new Set();
+		this.vars.database.global = `${database}_${client_id}`;
+		this.vars.database.personal = `${this.data().personal.mongo.database}_${client_id}`;
 		this.prompt(`${this.vars.messages.ready} > VLA:${VLA.uid}`);
 		return resolve(data);
 	},

@@ -17,7 +17,7 @@ export const methods = {
 		return new Promise((resolve, reject) => {
 			const {data, meta} = packet.q;
 			const collection = meta.params[1];
-			const database = meta.params[2] || this.vars.database;
+			const database = meta.params[2] || this.vars.database.global;
 			const ins_str = `${database}:${collection}:${packet.id.uid}`;
 
 			this.action('insert', ins_str);
@@ -122,13 +122,13 @@ export const methods = {
 				this.action('parse', `memory:${packet.id.uid}`);
 				return this.question(`${this.askChr}feecting parse ${text}`);
 			}).then(feecting => {
-				data.feecting = feecting.a.data;
+				data.feecting = feecting.a?.data || false;
 				this.action('resolve', `memory:${packet.id.uid}`);
 				this.state('valid', `memory:${packet.id.uid}`);
 				this.intent('good', `memory:${packet.id.uid}`);
 				return resolve({
-					text: feecting.a.text,
-					html: feecting.a.html,
+					text: feecting.a?.text || false,
+					html: feecting.a?.html || false,
 					data,
 				})
 			}).catch(err => {
@@ -213,7 +213,7 @@ export const methods = {
 				data.created = Date.now();
 			}
 	
-			this.func[func]({id,collection,data, database: this.vars.database}).then(ins => {
+			this.func[func]({id,collection,data, database: this.vars.database.global}).then(ins => {
 				this.action('resolve', `know:${packet.id.uid}`);
 				this.state('valid', `know:${packet.id.uid}`);
 				this.intent('good', `know:${packet.id.uid}`);

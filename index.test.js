@@ -35,6 +35,7 @@ const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017';
 const GLOBAL_DB = 'data_test_global';
 const GLOBAL_DB_ID = `${GLOBAL_DB}_${TEST_ID}`;
 const PERSONAL_DB = 'data_test_personal';
+const PERSONAL_DB_ID = `${PERSONAL_DB}_${TEST_ID}`;
 
 // check the server once before the tests are defined so the MongoDB tests can skip cleanly.
 const mongo = new MongoClient(MONGO_URI, {serverSelectionTimeoutMS: 2000});
@@ -108,7 +109,7 @@ let dataClient = false; // Data Deva's own MongoClient, kept so the after hook c
 after(async () => {
 	if (!MONGO_SKIP) {
 		await mongo.db(GLOBAL_DB_ID).dropDatabase();
-		await mongo.db(PERSONAL_DB).dropDatabase();
+		await mongo.db(PERSONAL_DB_ID).dropDatabase();
 	}
 	await mongo.close();
 	if (dataClient) await dataClient.close();
@@ -144,8 +145,8 @@ test('data comes online and walks to ready', async () => {
 	for (const t of TIERS) assert.equal(typeof data[t], 'string', `${t} hash`);
 	assert.ok(prompts.includes(`${DATA.vars.messages.ready} > VLA:${pkg.VLA.uid}`), 'onReady prompts the ready message');
 	assert.ok(DATA.modules.client instanceof MongoClient, 'onReady builds the MongoClient');
-	assert.equal(DATA.vars.database, GLOBAL_DB_ID, 'onReady sets the global database');
-	assert.equal(DATA.data().personal.mongo.database, PERSONAL_DB, 'personal.mongo.database is the personal name');
+	assert.equal(DATA.vars.database.global, GLOBAL_DB_ID, 'onReady sets the global database');
+	assert.equal(DATA.vars.database.personal, PERSONAL_DB_ID, 'personal.mongo.database is the personal name');
 	dataClient = DATA.modules.client;
 });
 
@@ -178,12 +179,12 @@ test('a memory listener write is stamped and stored in the personal database, th
 	const uid = 'mem-test-1';
 	DATA.talk('data:memory', {
 		id: {uid},
-		client: {id: '00000000000000000000'},
+		client: {id: TEST_ID},
 		agent: {id: pkg.id, key: 'data'},
 		q: 'memory question about the personal vault',
 		a: 'memory answer lives in personal',
 	});
-	const doc = await findDoc(PERSONAL_DB, 'memory', {'id.uid': uid});
+	const doc = await findDoc(PERSONAL_DB_ID, 'memory', {'id.uid': uid});
 	assert.ok(doc, 'the memory document was written to the personal database');
 	assert.equal(await count(GLOBAL_DB_ID, 'memory'), 0, 'memory is not in the global database');
 	for (const t of TIERS) assert.equal(typeof doc[t], 'string', `${t} on the stored document`);
@@ -223,14 +224,14 @@ test('/know inserts and /know:id updates a knowledge document in the global data
 	const id = inserted.a.text.replace(/^id: /, '');
 	const first = await mongo.db(GLOBAL_DB_ID).collection('knowledge').findOne({_id: new ObjectId(id)});
 	assert.equal(first.content, 'a fact about the global knowledge base');
-	assert.equal(await count(PERSONAL_DB, 'knowledge'), 0, 'knowledge is not in the personal database');
+	assert.equal(await count(PERSONAL_DB_ID, 'knowledge'), 0, 'knowledge is not in the personal database');
 	const updated = await question(DATA, `/know:${id} the updated global knowledge fact`);
 	assert.match(updated.a.text, new RegExp(`^id: ${id}$`), '/know:id returns the same id');
 	const docs = await mongo.db(GLOBAL_DB_ID).collection('knowledge').find({}).toArray();
 	assert.equal(docs.length, 1, 'the update changed the existing document');
 	assert.equal(docs[0].content, 'the updated global knowledge fact');
 	assert.equal(typeof docs[0].modified, 'number', 'modified is set');
-	assert.equal(await count(PERSONAL_DB, 'knowledge'), 0);
+	assert.equal(await count(PERSONAL_DB_ID, 'knowledge'), 0);
 	const hits = await DATA.func.knowledge({text: 'updated global knowledge'});
 	assert.ok(Array.isArray(hits) && hits.length >= 1, 'func.knowledge finds the updated global write');
 	assert.equal(hits[0].content, 'the updated global knowledge fact');
@@ -267,7 +268,7 @@ test('/insert with a data payload writes to the global database, and /insert wit
 	assert.match(ans.a.text, /^id:/, '/insert returns an id');
 	const doc = await mongo.db(GLOBAL_DB_ID).collection('review_docs').findOne({'id.uid': 'insert-test-1'});
 	assert.equal(doc?.content, 'hello insert payload');
-	assert.equal(await mongo.db(PERSONAL_DB).collection('review_docs').countDocuments({'id.uid': 'insert-test-1'}), 0);
+	assert.equal(await mongo.db(PERSONAL_DB_ID).collection('review_docs').countDocuments({'id.uid': 'insert-test-1'}), 0);
 	const log = console.log;
 	console.log = () => {};
 	try {
@@ -282,9 +283,9 @@ test('/insert with a data payload writes to the global database, and /insert wit
 });
 
 test('/listidx:collection and /listidx collection both list indexes in the personal database', {skip: MONGO_SKIP}, async () => {
-	await mongo.db(PERSONAL_DB).collection('idxprobe').insertOne({marker: 'personal'});
+	await mongo.db(PERSONAL_DB_ID).collection('idxprobe').insertOne({marker: 'personal'});
 	await mongo.db(GLOBAL_DB_ID).collection('idxprobe').insertOne({marker: 'global'});
-	await mongo.db(PERSONAL_DB).collection('idxprobe').createIndex({marker: 1}, {name: 'personal_marker_1'});
+	await mongo.db(PERSONAL_DB_ID).collection('idxprobe').createIndex({marker: 1}, {name: 'personal_marker_1'});
 	await mongo.db(GLOBAL_DB_ID).collection('idxprobe').createIndex({marker: 1}, {name: 'global_marker_1'});
 	const colon = await question(DATA, '/listidx:idxprobe');
 	const text = await question(DATA, '/listidx idxprobe');
@@ -300,13 +301,13 @@ test('a history listener write is stored in the personal database, then /history
 	const uid = 'hist-test-1';
 	DATA.talk('data:history', {
 		id: {uid},
-		client: {id: '00000000000000000000'},
+		client: {id: TEST_ID},
 		agent: {id: pkg.id, key: 'data'},
 		q: {id: 'hq', text: 'history packet question'},
 		a: {id: 'ha', text: 'history packet answer', agent: {key: 'data'}},
 		created: Date.now(),
 	});
-	const doc = await findDoc(PERSONAL_DB, 'history', {'id.uid': uid});
+	const doc = await findDoc(PERSONAL_DB_ID, 'history', {'id.uid': uid});
 	assert.ok(doc, 'the history document was written to the personal database');
 	assert.equal(await count(GLOBAL_DB_ID, 'history'), 0, 'history is not in the global database');
 	const ans = await question(DATA, '/history');

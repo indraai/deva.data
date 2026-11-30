@@ -149,9 +149,9 @@ export const func = {
 			this.vars.memory.limit = parsed;
 		}
 		
-		const {database} = this.data().personal.mongo;
+		const {personal} = this.vars.database;
 		await this.modules.client.connect();
-		const db = this.modules.client.db(database);
+		const db = this.modules.client.db(personal);
 		const table = db.collection(collection);
 
 		await table.createIndex({"a": "text", "q": "text"}, {name: 'a_q_text'});
@@ -232,9 +232,9 @@ export const func = {
 		let result = false;
 		// get indexes
 		this.state('get', `indexes`);
-		const {database} = this.data().personal.mongo;
+		const {personal} = this.vars.database;
 		await this.modules.client.connect();
-		const db = this.modules.client.db(database);
+		const db = this.modules.client.db(personal);
 		result = await db.collection(opts.collection).listIndexes().toArray();
 		
 		this.action('return', `indexes`);
@@ -267,9 +267,9 @@ export const func = {
 			this.vars.history.limit = parsed;
 		}
 
-		const {database} = this.data().personal.mongo;
+		const {personal} = this.vars.database;
 		await this.modules.client.connect();
-		const db = this.modules.client.db(database);
+		const db = this.modules.client.db(personal);
 
 		result = await db.collection(collection).find({}).sort({created:-1}).limit(parsed).toArray();
 		this.action('return', `history`);
