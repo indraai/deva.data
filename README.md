@@ -99,7 +99,7 @@ To shut it down:
 await DataDeva.stop();
 ```
 
-`onStop` closes the MongoDB client, if there is one, then calls `this.close(data, resolve)`. A stopped Deva can start again. Call `init()` again with a client that passes the license check. Data Deva builds a new MongoDB client in `onReady`.
+`onStop` waits for every pending insert and update to settle, then closes the MongoDB client, if there is one, before Deva Core finishes the stop chain. A write that fails while `onStop` waits does not hold up the close. A stopped Deva can start again. Call `init()` again with a client that passes the license check. Data Deva builds a new MongoDB client in `onReady`.
 
 ## When Data Deva refuses to start
 
@@ -143,7 +143,7 @@ There are no public `/update`, `/list` or `/archive` commands. `func.update` and
 
 ## Functions
 
-All of these use the one `MongoClient` from `global.mongo.uri`. Each function calls `connect()` at the start. The client stays open for later calls, and `onStop` closes it.
+All of these use the one `MongoClient` from `global.mongo.uri`. `insert` and `update` track each write in `this.vars.pending` until it settles. The client stays open for later calls, and `onStop` waits for those pending writes before it closes the client.
 
 | Func | Database | What it does |
 | --- | --- | --- |
@@ -170,7 +170,7 @@ All of these use the one `MongoClient` from `global.mongo.uri`. Each function ca
 | `translate`, `parse`, `process` | utils | Each returns its input trimmed. |
 | `memory` | util | Flattens a memory string before it is stored. The `data:memory` listener uses this on `packet.q` and `packet.a`. |
 | `onReady` | lifecycle | Builds the MongoDB client from the data feature's `global.mongo` and prompts the ready message. |
-| `onStop` | lifecycle | Closes the MongoDB client, then calls `this.close(data, resolve)`. |
+| `onStop` | lifecycle | Waits for the pending writes with `Promise.allSettled`, closes the MongoDB client, then calls `this.close(data, resolve)`. |
 | `onError` | lifecycle | Prompts `💣 ERROR!`, logs the error, and returns `reject(err)` or `Promise.reject(err)`. |
 | `modules.client` | module | The `MongoClient`, set in `onReady` when a `uri` is given. |
 
