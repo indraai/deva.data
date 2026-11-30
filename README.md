@@ -186,7 +186,7 @@ Start a local MongoDB, then run:
 node --test
 ```
 
-The package.json `test` script is `node --test`, so `npm test` runs the same file. The tests use `mongodb://127.0.0.1:27017` by default. To use another server, set `MONGO_URI`:
+The package.json `test` script is `node --test`, so `npm test` runs `index.test.js` and `drain.test.js`. The tests use `mongodb://127.0.0.1:27017` by default. To use another server, set `MONGO_URI`:
 
 ```bash
 MONGO_URI="mongodb://127.0.0.1:27018" node --test
@@ -213,6 +213,10 @@ The tests build a stub client in code from the core VLA in `@indra.ai/deva/packa
 - a stop and `init` restart builds a new MongoClient and can insert again (MongoDB)
 - data stops through the full chain
 - data refuses to start with a bad agent VLA
+- onStop waits for a pending insert before client.close
+- onStop waits for a pending update before client.close
+- onStop drains a write started by the data:history listener
+- a failed pending insert hard fails and does not block client.close
 
 ## Files
 
@@ -226,6 +230,7 @@ The tests build a stub client in code from the core VLA in `@indra.ai/deva/packa
 | `help/main.feecting` | The main help page and the license block. |
 | `help/corpus.feecting` | The help corpus. |
 | `index.test.js` | The tests. |
+| `drain.test.js` | The drain tests, run in their own process with a fake MongoDB client. |
 | `assets/` | The emoji, avatar, background and main images. |
 | `LICENSE.md` | The license. |
 
