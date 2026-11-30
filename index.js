@@ -54,6 +54,7 @@ const DataDeva = new Deva({
 	},
 	listeners: {
 		async 'data:history'(packet) {
+			if (!this._active) return;
 			this.context('history', `${packet.a.agent.key}:${packet.id.uid}`);
 			try {
 				await this.func.insert({
@@ -66,6 +67,7 @@ const DataDeva = new Deva({
 			}
 		},
 		async 'data:memory'(packet) {
+			if (!this._active) return;
 			try {
 				const data = {
 					id: packet.id,
@@ -99,6 +101,7 @@ const DataDeva = new Deva({
 		const {uri,database} = this.data().global?.mongo || {};
 		if (uri) this.modules.client = new MongoClient(uri); // build the client if uri is set
 		this.vars.database = database;
+		this.vars.pending = new Set();
 		this.prompt(`${this.vars.messages.ready} > VLA:${VLA.uid}`);
 		return resolve(data);
 	},

@@ -136,6 +136,7 @@
         "error": "💣 ERROR!",
         "no_knowledge": "⛔️ No knowledge found."
       },
+      "pending": false,
       "database": false,
       "uri": false,
       "live": {

@@ -14,20 +14,26 @@ export const func = {
 	describe: the insert function that inserts into the specified collection.
 	***************/
 	async insert(opts) {
-		this.belief('data', `uid:${opts.data.id.uid}`);
-		this.action('func', `insert:${opts.collection}:${opts.data.id.uid}`);
+		const {uid} = opts.data.id;
+		this.action('func', `insert:${opts.collection}:${uid}`);
 		let result = false;
-		this.state('connect', `${opts.collection}:${opts.data.id.uid}`);
+		this.state('connect', `${opts.collection}:${uid}`);
 		await this.modules.client.connect(); // connect to the database client.
 		const db = this.modules.client.db(opts.database);  // set the database to use
 		
-		this.action('insert', `${opts.collection}:${opts.data.id.uid}`);
-		result = await db.collection(opts.collection).insertOne(opts.data); // insert the data
-
-		this.action('return', `insert:${opts.collection}:${opts.data.id.uid}`);
-		this.state('valid', `insert:${opts.collection}:${opts.data.id.uid}`);
-		this.intent('good', `insert:${opts.collection}:${opts.data.id.uid}`);
-		return result; // return the result to the requestor.
+		this.action('insert', `${opts.collection}:${uid}`);
+		const write = db.collection(opts.collection).insertOne(opts.data); // insert the data
+		// add write to the pending set.
+		this.vars.pending.add(write)
+		try {
+			this.action('return', `insert:${opts.collection}:${uid}`);
+			this.state('valid', `insert:${opts.collection}:${uid}`);
+			this.intent('good', `insert:${opts.collection}:${uid}`);
+			return await write;
+		} 
+		finally {
+			this.vars.pending.delete(write);				
+		}
 	},
 	
 	/**************
@@ -37,20 +43,25 @@ export const func = {
 	***************/
 	async update(opts) {
 		this.action('func', `update:${opts.collection}:${opts.id}`);
-		let result = false;
 		await this.modules.client.connect(); // connect to the database client.
 		const db = this.modules.client.db(this.vars.database);  // set the database to use
 
 		this.action('update', `update:${opts.collection}:${opts.id}`);
-		result = await db.collection(opts.collection).updateOne(
+		const write = db.collection(opts.collection).updateOne(
 			{ _id: new ObjectId(`${opts.id}`) },
 			{ $set: opts.data }
-		); // insert the data
-		
-		this.action('return', `update:${opts.collection}:${opts.id}`);
-		this.state('valid', `update:${opts.collection}:${opts.id}`);
-		this.intent('good', `update:${opts.collection}:${opts.id}`);
-		return result; // return the result to the requestor.
+		);
+		// add write to the pending set.
+		this.vars.pending.add(write);
+		try {
+			this.action('return', `update:${opts.collection}:${opts.id}`);
+			this.state('valid', `update:${opts.collection}:${opts.id}`);
+			this.intent('good', `update:${opts.collection}:${opts.id}`);
+			return write; // return the result to the requestor.
+		} 
+		finally {
+			this.vars.pending.delete(write);
+		}
 	},
 	
 	/**************
