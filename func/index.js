@@ -41,7 +41,7 @@ export const func = {
 	***************/
 	async update(opts) {
 		this.action('func', `update:${opts.collection}:${opts.id}`);
-		const db = this.modules.client.db(this.vars.database);  // set the database to use
+		const db = this.modules.client.db(this.vars.database.global);  // set the database to use
 
 		this.action('update', `update:${opts.collection}:${opts.id}`);
 		const write = db.collection(opts.collection).updateOne(
@@ -72,7 +72,7 @@ export const func = {
 		let result = false;
 		const {collection,data} = opts;
 		await this.modules.client.connect();
-		const db = this.modules.client.db(this.vars.database);
+		const db = this.modules.client.db(this.vars.database.global);
 		result = await db.collection(collection).find(data).sort({created:1}).toArray();
 		return result;
 	},
@@ -102,7 +102,7 @@ export const func = {
 		}
 
 		await this.modules.client.connect();
-		const db = this.modules.client.db(this.vars.database);
+		const db = this.modules.client.db(this.vars.database.global);
 		const table = db.collection(collection);
 		
 		await table.createIndex({"a.text": "text", "q.text": "text"}, {name: this.vars.search.index});
@@ -198,7 +198,7 @@ export const func = {
 			this.vars.knowledge.limit = parsed;
 		}
 		
-		const database = this.vars.database;
+		const database = this.vars.database.global;
 		await this.modules.client.connect();
 		const db = this.modules.client.db(database);
 		const table = db.collection(collection);
