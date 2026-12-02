@@ -1,12 +1,14 @@
 # Data Deva
 
+[![npm](https://img.shields.io/npm/v/@indra.ai/deva.data)](https://www.npmjs.com/package/@indra.ai/deva.data) [![Tests](https://github.com/indraai/deva.data/actions/workflows/test.yml/badge.svg)](https://github.com/indraai/deva.data/actions/workflows/test.yml)
+
 Data Deva is the MongoDB front end for Deva.world. It stores and retrieves shared data, such as the knowledge base, and entity-specific data, such as memory and history. Commands talk to it directly with `/insert` or, from another Deva, with `#data insert`.
 
 ## Requirements
 
-- Node.js with npm. Data Deva's `package.json` sets no `engines`. Deva Core 1.67.26 declares `"node": ">=22"` and `"npm": ">=9.5.1"` in its own `package.json`.
+- Node.js with npm. Data Deva's `package.json` sets no `engines`. Deva Core declares `"node": ">=22"` and `"npm": ">=9.5.1"` in its own `package.json`.
 - A project with `"type": "module"` in its `package.json`. Data Deva is an ES module.
-- `@indra.ai/deva` `^1.67.26` (Deva Core) and `mongodb` `^6.13.0`. Both install with Data Deva.
+- `@indra.ai/deva` (Deva Core) and `mongodb`. Both install with Data Deva.
 - A MongoDB server if you want data saved. A local `mongod` at `mongodb://127.0.0.1:27017` is enough.
 - Feecting Deva, if you want `/memory` and `/knowledge` to finish formatting their results. Those two commands read the database first, then ask `#feecting parse`. Without Feecting Deva they reject after the read. The other commands do not use Feecting.
 
@@ -25,7 +27,7 @@ import DataDeva from '@indra.ai/deva.data';
 A running Deva carries two separate licenses, and each is checked on its own.
 
 - **The core license** comes through the client data as `client.VLA`. Deva Core checks it against the core package's VLA at the start of `init`.
-- **The agent license** comes through the license feature data as `features.license.devas.data`. Deva Core 1.67.26 checks it against the VLA in Data Deva's own `package.json` right after the features load and before `onInit`. Data Deva has no `onInit` of its own, so it has no license check of its own to change or remove.
+- **The agent license** comes through the license feature data as `features.license.devas.data`. Deva Core checks it against the VLA in Data Deva's own `package.json` right after the features load and before `onInit`. Data Deva has no `onInit` of its own, so it has no license check of its own to change or remove.
 
 The agent check compares the sha256 of the whole VLA object, so every field has to match exactly.
 
@@ -39,7 +41,7 @@ Data Deva reads two features from the client you pass to `init()`. The feature d
 		"concerns": [],
 		"global": [],
 		"devas": {
-			"data": {"uid": "25377341401711892723"}
+			"data": {"uid": "65814584762682543912"}
 		}
 	},
 	"data": {
@@ -91,7 +93,7 @@ const data = await DataDeva.init(client); // client data provided by your loader
 console.log(data.id.uid);
 ```
 
-When the license checks pass, Data Deva walks start, enter, done and ready. In `onReady` it reads `this.data().global?.mongo`, builds a `MongoClient` in `this.modules.client` when `uri` is set, keeps `database` in `this.vars.database`, and prompts `💾 Data Deva Ready > VLA:25377341401711892723`.
+When the license checks pass, Data Deva walks start, enter, done and ready. In `onReady` it reads `this.data().global?.mongo`, builds a `MongoClient` in `this.modules.client` when `uri` is set, keeps `database` in `this.vars.database`, and prompts `💾 Data Deva Ready > VLA:65814584762682543912`.
 
 To shut it down:
 
@@ -236,5 +238,5 @@ The tests build a stub client in code from the core VLA in `@indra.ai/deva/packa
 
 Copyright ©2000-2026 Quinn Michaels; All rights reserved.  
 Owner Signature Required For Lawful Use.  
-Distributed under VLA:25377341401711892723 LICENSE.md  
-Saturday, November 21, 2026 - 7:42:26 PM PST
+Distributed under VLA:65814584762682543912 LICENSE.md  
+Wednesday, December 2, 2026 - 12:37:06 PM PST

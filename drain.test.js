@@ -1,9 +1,10 @@
 "use strict";
 // Data Deva Drain Tests
-// Copyright ©2000-2026 Quinn Michaels; All rights reserved.
+// Copyright ©2000-2026 Quinn Michaels; All rights reserved. 
 // Owner Signature Required For Lawful Use.
-// Distributed under VLA:25377341401711892723 LICENSE.md
-//
+// Distributed under VLA:65814584762682543912 LICENSE.md
+// Wednesday, December 2, 2026 - 12:37:06 PM PST
+
 // Place this file next to index.test.js in the package root.
 // Keep it as its own file so node --test runs it in a separate process.
 // Data's func methods live in a shared module, and Deva Core binds them

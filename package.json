@@ -1,20 +1,20 @@
 {
-  "id": "25377341401711892723",
+  "id": "65814584762682543912",
   "name": "@indra.ai/deva.data",
   "version": "0.22.59",
-  "license": "VLA:25377341401711892723 LICENSE.md",
+  "license": "VLA:65814584762682543912 LICENSE.md",
   "VLA": {
-    "uid": "25377341401711892723",
-    "time": 1795318946075,
-    "iso": "2026-11-22T03:42:26.075Z",
-    "utc": "Sun, 22 Nov 2026 03:42:26 GMT",
-    "date": "Saturday, November 21, 2026 - 7:42:26 PM",
-    "license": "34948472480559228528",
-    "fingerprint": "2hCSANdKobR9gaDFzkwGXQ/vXVg9ydWQE5PHYXHCVPk=",
-    "client": "27l9CQgHobrMikrhkiVH3N6A2GYIwOT/TBGhygYgf5k=",
-    "agent": "nJCa4yJAQOLtusCoXpoJVQa2S+xlRmvhM8sH6OGitmU=",
-    "machine": "6qQpl1e6CXpwC46myyiSHnHqaRa63g7iwSsSdNKb0Mk=",
-    "core_hash": "QX5bYu6u8xEFC0dRQn8R5pY3c1wJgjv/ONxvV0haKik=",
+    "uid": "65814584762682543912",
+    "time": 1796243826474,
+    "iso": "2026-12-02T20:37:06.474Z",
+    "utc": "Wed, 02 Dec 2026 20:37:06 GMT",
+    "date": "Wednesday, December 2, 2026 - 12:37:06 PM",
+    "license": "57822198268335481054",
+    "fingerprint": "y44N3nVNPVjwuB9B0O5cEa/XlFPoC/rGo/NX2A20Nmg=",
+    "client": "0S+OaSZdPWP21+trZakD9WK7j/qQuS691Lw5r0jEGDE=",
+    "agent": "LbdGw8LQUOWFyGiTskf1RkOznxMANXHW0Puut3LZ0Po=",
+    "machine": "0Oq2IWCDC+lVf2RE0v7JLXFPd729wSAbFaX0B2TkIYA=",
+    "core_hash": "N8ANZks5rrFXZ0tyR3WcDqjBRKi8EKkjUDy5kvvPUCM=",
     "status": "vedic",
     "warning": "⚡️ Deva declares UNLAWFUL USE, MODIFICATION, INSTALLATION, DUPLICATION, DISTRIBUTION, INTERACTION, or IMPLEMENTATION constitutes VEDIC SAHASA a CRIME of the HIGHEST DEGREE. A FINE amounting to 1000 PANAS (1 pana = 3.5 grams of gold) for each INSTANCE has been ORDAINED the PUNISHMENT for SAHASA of the HIGHEST DEGREE.",
     "notice": "Any USE or INTERACTION with Deva constitutes YOUR EXPLICIT CONSENT and AGREEMENT to be GOVERNED according to the LAWS of the 🕉VEDIC RELIGION and 🇺🇸THE UNITED STATES OF AMERICA.",
@@ -23,9 +23,9 @@
     "creator": "Quinn Michaels",
     "salute": "🤝🫡🪪🕉🇺🇸",
     "copyright": "Copyright ©2000-2026 Quinn Michaels; All rights reserved.",
-    "md5": "3vGncec5EHqm4oBBApr7KA==",
-    "sha256": "wSrpfjOQ/5vmnHpexHE+BfwWg1TEO/GQDgiNpj4hF28=",
-    "sha512": "dp+geWr1wV6UIxZv91O5ToODOVz10FptabG2CFefTxnU6Es1M5DXmno5xhrFuRnKK4ZfnIBUffhzOzZOZOF5JA=="
+    "md5": "sYgPRoyuk11n6KhfkHcIKw==",
+    "sha256": "fRabubgDjr4yh9jQbSloLdA588SKoGnbTIJdwe68+GE=",
+    "sha512": "U4xAnBXo2bb+42ss87qNhEXHldrbyMttjd7QZ/JWV4xzufQvAf5PxA/QbELjxmNB9fexQ+XjqUV/Y9ZzA/kt+Q=="
   },
   "author": {
     "name": "Quinn Michaels",
@@ -72,12 +72,12 @@
   },
   "homepage": "https://indra.ai",
   "dependencies": {
-    "@indra.ai/deva": "^1.67.27",
+    "@indra.ai/deva": "^1.68.4",
     "mongodb": "^7.9.1"
   },
   "data": {
     "agent": {
-      "id": "25377341401711892723",
+      "id": "65814584762682543912",
       "key": "data",
       "prompt": {
         "emoji": "💾",
@@ -96,7 +96,7 @@
         }
       },
       "profile": {
-        "id": "25377341401711892723",
+        "id": "65814584762682543912",
         "name": "Data Deva",
         "vector": "#DataDeva",
         "title": "Data Deva",
@@ -121,7 +121,7 @@
         "salute": "🤝🫡💾🕉️",
         "copyright": "Copyright ©2000-2026 Quinn Michaels; All rights reserved.",
         "created": "Sunday, September 17, 2023 - 5:02:05 PM",
-        "updated": "Saturday, November 21, 2026 - 7:42:26 PM PST"
+        "updated": "Wednesday, December 2, 2026 - 12:37:06 PM PST"
       }
     },
     "vars": {
