@@ -70,7 +70,7 @@
   "bugs": {
     "url": "https://github.com/indraai/deva.data/issues"
   },
-  "homepage": "https://indra.ai",
+  "homepage": "https://deva.world/devas/data",
   "dependencies": {
     "@indra.ai/deva": "^1.68.4",
     "mongodb": "^7.10.0"
@@ -129,8 +129,8 @@
         "creator": "Quinn Michaels",
         "salute": "🤝🫡💾🕉️",
         "copyright": "Copyright ©2000-2026 Quinn Michaels; All rights reserved.",
-        "created": "Sunday, September 17, 2023 - 5:02:05 PM",
-        "updated": "Wednesday, December 2, 2026 - 12:37:06 PM PST"
+        "created": "Sunday, September 17, 2023 - 5:02:05 PM PST",
+        "updated": "Saturday, December 5, 2026 - 7:51:58 AM PST"
       }
     },
     "vars": {
