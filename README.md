@@ -6,7 +6,7 @@ Data Deva is the MongoDB front end for Deva.world. It stores and retrieves share
 
 ## Requirements
 
-- Node.js with npm. Data Deva's `package.json` sets `"node": ">=22"` and `"npm": ">=9.5.1"`. Deva Core declares `"node": ">=22"` and `"npm": ">=9.5.1"` in its own `package.json`. ">=9.5.1"` in its own `package.json`.
+- Node.js with npm. Data Deva's `package.json` sets `"node": ">=22"` and `"npm": ">=9.5.1"`. Deva Core declares `"node": ">=22"` and `"npm": ">=9.5.1"` in its own `package.json`.
 - A project with `"type": "module"` in its `package.json`. Data Deva is an ES module.
 - `@indra.ai/deva` (Deva Core) and `mongodb`. Both install with Data Deva.
 - A MongoDB server if you want data saved. A local `mongod` at `mongodb://127.0.0.1:27017` is enough.
@@ -151,7 +151,7 @@ All of these use the one `MongoClient` from `global.mongo.uri`. `insert` and `up
 | --- | --- | --- |
 | `insert` | `opts.database` | Inserts `opts.data` into `opts.collection`. If `opts.database` is omitted, the MongoDB driver uses the default database `test`. `opts.data.id.uid` is required. |
 | `update` | `this.vars.database.global` | Updates one document by `ObjectId(opts.id)` with `$set: opts.data`. |
-| `list` | `this.vars.database` (global) | Finds documents in `opts.collection` matching `opts.data`, sorted by `created` ascending. There is no public method for this yet. |
+| `list` | `this.vars.database.global` | Finds documents in `opts.collection` matching `opts.data`, sorted by `created` ascending. There is no public method for this yet. |
 | `search` | `this.vars.database.global` | `$text` search of `this.vars.search.collection` (default `search`). |
 | `memory` | Personal | `$text` search of the memory collection. Creates the `a_q_text` text index on `a` and `q` if it is missing. |
 | `knowledge` | Global | `$text` search of the knowledge collection. Creates the `knowledge_text` index on `content` if it is missing. |
@@ -193,7 +193,7 @@ The package.json `test` script is `node --test`, so `npm test` runs `index.test.
 MONGO_URI="mongodb://127.0.0.1:27018" node --test
 ```
 
-The tests always write to their own databases, `deva_data_test_global` and `deva_data_test_personal`, and drop those two when they finish. Only the server can change, so the cleanup never touches another database. If MongoDB can't be reached, the MongoDB tests are skipped with a message and the rest still run, including the checks that commands reject when no MongoDB client is built.
+The tests always write to their own databases, `data_test_global_${client.id}` and `data_test_personal_${client.id}`, and drop those two when they finish. Only the server can change, so the cleanup never touches another database. If MongoDB can't be reached, the MongoDB tests are skipped with a message and the rest still run, including the checks that commands reject when no MongoDB client is built.
 
 The tests build a stub client in code from the core VLA in `@indra.ai/deva/package.json` and the VLA in this package's `package.json`, so no client file is needed. They cover:
 
