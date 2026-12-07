@@ -72,7 +72,7 @@
   },
   "homepage": "https://deva.world/devas/data",
   "dependencies": {
-    "@indra.ai/deva": "^1.68.4",
+    "@indra.ai/deva": "^1.68.12",
     "mongodb": "^7.10.0"
   },
   "eslintConfig": {
