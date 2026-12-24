@@ -1,6 +1,7 @@
 # Data Deva
 
-[![npm](https://img.shields.io/npm/v/@indra.ai/deva.data)](https://www.npmjs.com/package/@indra.ai/deva.data) [![Tests](https://github.com/indraai/deva.data/actions/workflows/test.yml/badge.svg)](https://github.com/indraai/deva.data/actions/workflows/test.yml)
+[![npm](https://img.shields.io/npm/v/@indra.ai/deva.data)](https://www.npmjs.com/package/@indra.ai/deva.data) [![Tests](https://github.com/indraai/deva.data/actions/workflows/test.yml/badge.svg)](https://github.com/indraai/deva.data/actions/workflows/test.yml) [![Publish](https://github.com/indraai/deva.data/actions/workflows/publish.yml/badge.svg)](https://github.com/indraai/deva.data/actions/workflows/publish.yml)
+
 
 Data Deva is the MongoDB front end for Deva.world. It stores and retrieves shared data, such as the knowledge base, and entity-specific data, such as memory and history. Commands talk to it directly with `/insert` or, from another Deva, with `#data insert`.
 

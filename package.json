@@ -72,8 +72,8 @@
   },
   "homepage": "https://deva.world/devas/data",
   "dependencies": {
-    "@indra.ai/deva": "^1.68.18",
-    "mongodb": "^7.10.0"
+    "@indra.ai/deva": "^1.68.42",
+    "mongodb": "^8.0.0"
   },
   "eslintConfig": {
     "parserOptions": {
@@ -112,7 +112,7 @@
         "subtitle": "A companion in managing and exploring data.",
         "describe": "Managing inserting and updating to searching and retrieving data with efficiency.",
         "tweet": "Data Deva manages the inserting, updating, searching, and retriving data.",
-        "vectors": "#Quinn #QuinnArjunaMichaels #InsideTheNet #IndraAI #DEVA #DevaWorld #Data #DataDeva",
+        "vectors": "#Quinn #QuinnMichaels #InsideTheNet #IndraAI #DEVA #DevaWorld #Data #DataDeva",
         "pronouns": "He, Him, His",
         "gender": "DEVA",
         "style": "Data Illustrator",
@@ -121,10 +121,10 @@
         "layout": "default",
         "color": "rgb(192,209,226)",
         "bgcolor": "rgb(0,12,24)",
-        "emoji": "/assets/emoji.png",
-        "avatar": "/assets/avatar.png",
-        "image": "/assets/image.png",
-        "background": "/assets/background.png",
+        "emoji": "/devas/data/emoji.png",
+        "avatar": "/devas/data/avatar.png",
+        "image": "/devas/data/image.png",
+        "background": "/devas/data/background.png",
         "owner": "Quinn Michaels",
         "creator": "Quinn Michaels",
         "salute": "🤝🫡💾🕉️",
