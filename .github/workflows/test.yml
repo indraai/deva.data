@@ -3,7 +3,7 @@
 # Owner Signature Required For Lawful Use.
 # Distributed under VLA:65814584762682543912 LICENSE.md
 # Wednesday, December 2, 2026 - 12:37:06 PM PST
-name: Data Deva Tests
+name: Data Tests
 
 on:
   push:
